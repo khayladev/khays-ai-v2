@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kayy SMART AI V2</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090e1b;color:#f5f6ff;font-family:Arial,sans-serif;height:100vh;display:flex}
+.sidebar{width:245px;background:#10182a;padding:22px;border-right:1px solid #26334b;display:flex;flex-direction:column}
+.logo{font-size:23px;font-weight:bold;background:linear-gradient(90deg,#a78bfa,#38d9ef);background-clip:text;color:transparent}
+.sub{color:#8998b5;font-size:12px;margin-top:7px}
+.new{margin-top:35px;padding:13px;border:1px solid #34425c;border-radius:12px;background:#19243a;color:white;cursor:pointer}
+.settings{margin-top:10px;padding:13px;border:1px solid #34425c;border-radius:12px;background:#19243a;color:white;cursor:pointer}
+.bottom{margin-top:auto;color:#8998b5;font-size:12px}
+.main{flex:1;display:flex;flex-direction:column;min-width:0}
+header{height:68px;padding:20px 25px;border-bottom:1px solid #26334b;background:#10182a;display:flex;justify-content:space-between;align-items:center}
+header small{color:#8998b5}
+.chat{flex:1;overflow-y:auto;padding:25px 15px}
+.welcome{text-align:center;max-width:600px;margin:10vh auto 30px}
+.biglogo{width:75px;height:75px;border-radius:23px;margin:auto;background:linear-gradient(135deg,#8b5cf6,#22d3ee);display:grid;place-items:center;font-size:35px;font-weight:bold}
+h1{font-size:28px}
+.welcome p{color:#98a6c0;line-height:1.7}
+.suggestions{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin-top:25px}
+.suggestions button{background:#151f33;color:#dce5fa;border:1px solid #34425c;padding:11px;border-radius:12px;cursor:pointer}
+.messages{max-width:850px;margin:auto}
+.message{display:flex;gap:12px;margin:20px 0;align-items:flex-start}
+.avatar{width:34px;height:34px;flex-shrink:0;border-radius:11px;background:#303c60;display:grid;place-items:center;font-weight:bold}
+.bubble{background:#151f33;border:1px solid #2c3b55;border-radius:14px;padding:14px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere;max-width:90%;font-size:14px}
+.user .bubble{background:#29264b}
+.bubble img{max-width:100%;max-height:250px;border-radius:10px;margin-top:8px}
+.inputarea{padding:12px 15px 18px}
+.composer{max-width:850px;margin:auto;background:#151f33;border:1px solid #34425c;border-radius:17px;padding:12px}
+textarea{width:100%;background:transparent;color:white;border:0;outline:0;resize:none;font-size:15px;padding:9px;min-height:48px;max-height:130px}
+textarea::placeholder{color:#8795ad}
+.tools{display:flex;justify-content:space-between;align-items:center}
+button{cursor:pointer}
+.tool{background:#202c43;color:#dce5f5;border:1px solid #34425c;border-radius:10px;padding:10px}
+.send{background:linear-gradient(120deg,#8b5cf6,#22c5df);color:white;border:0;border-radius:10px;padding:11px 18px;font-weight:bold}
+.send:disabled{opacity:.5}
+.note{text-align:center;color:#65738d;font-size:11px;margin-top:12px}
+.preview{display:none;margin:5px 8px 12px}
+.preview img{height:65px;border-radius:8px}
+.modal{display:none;position:fixed;inset:0;background:#000b;align-items:center;justify-content:center;padding:18px}
+.modalbox{background:#151f33;padding:22px;border-radius:16px;width:100%;max-width:420px;border:1px solid #34425c}
+.modalbox input{width:100%;padding:13px;background:#090e1b;color:white;border:1px solid #34425c;border-radius:9px;margin:12px 0}
+.modalbox button{padding:10px;border:0;border-radius:8px}
+@media(max-width:650px){.sidebar{display:none}header{padding:18px}.welcome{margin-top:9vh}h1{font-size:24px}}
+</style>
+</head>
+<body>
+<aside class="sidebar">
+ <div class="logo">✦ KAYY AI</div>
+ <div class="sub">SMART AI V2 • BY KHAYLA A.M</div>
+ <button class="new" onclick="newChat()">＋ Chat Baru</button>
+ <button class="settings" onclick="openSettings()">⚙ Pengaturan</button>
+ <div class="bottom">● <span id="status">Memeriksa koneksi...</span><br><br>Kayy SMART AI V2</div>
+</aside>
+
+<main class="main">
+<header>
+ <div><b>Kayy SMART AI V2</b><br><small>Asisten AI pintar kamu</small></div>
+ <button class="tool" onclick="openSettings()">⚙</button>
+</header>
+
+<section class="chat" id="chat">
+ <div class="welcome" id="welcome">
+  <div class="biglogo">K</div>
+  <h1>Halo! Selamat datang 👋</h1>
+  <p>Aku Kayy SMART AI V2. Siap membantu belajar, menjawab pertanyaan, menganalisis gambar, dan membuat ide kreatif!</p>
+  <div class="suggestions">
+   <button onclick="ask('Bantu aku mengerjakan PR.')">📚 Bantu PR</button>
+   <button onclick="ask('Buatkan ide cerita menarik.')">💡 Ide cerita</button>
+   <button onclick="ask('Jelaskan apa itu AI.')">🤖 Belajar AI</button>
+  </div>
+ </div>
+ <div class="messages" id="messages"></div>
+</section>
+
+<div class="inputarea">
+ <div class="composer">
+  <div class="preview" id="preview">
+   <img id="previewImg" alt="Preview">
+   <button class="tool" onclick="removeImage()">Hapus</button>
+  </div>
+  <textarea id="prompt" placeholder="Tulis pesan untuk Kayy AI..."></textarea>
+  <div class="tools">
+   <div>
+    <button class="tool" onclick="document.getElementById('file').click()">＋ Gambar</button>
+    <input type="file" id="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden>
+   </div>
+   <button class="send" id="send" onclick="sendMessage()">Kirim ↑</button>
+  </div>
+ </div>
+ <div class="note">Kayy SMART AI V2 • BY KHAYLA A.M</div>
+</div>
+</main>
+
+<div class="modal" id="modal">
+ <div class="modalbox">
+  <h3>Pengaturan Worker</h3>
+  <p style="color:#99a8c2;font-size:13px">URL Cloudflare Worker kamu:</p>
+  <input id="workerUrl" type="url">
+  <button style="background:#8b5cf6;color:white" onclick="saveWorker()">Simpan</button>
+  <button style="background:#29364d;color:white" onclick="closeSettings()">Tutup</button>
+ </div>
+</div>
+
+<script>
+const DEFAULT_WORKER="https://kayy-ai-v2.khayla-almaritza014.workers.dev";
+const $=id=>document.getElementById(id);
+let selectedImage=null;
+let busy=false;
+
+function endpoint(){
+ return (localStorage.getItem("kayy_worker_url")||DEFAULT_WORKER).trim().replace(/\/+$/,"");
+}
+
+function openSettings(){
+ $("workerUrl").value=endpoint();
+ $("modal").style.display="flex";
+}
+function closeSettings(){$("modal").style.display="none"}
+function saveWorker(){
+ const url=$("workerUrl").value.trim().replace(/\/+$/,"");
+ if(!url.startsWith("https://")||!url.includes(".workers.dev")){
+  alert("Masukkan URL Cloudflare Worker yang benar.");
+  return;
+ }
+ localStorage.setItem("kayy_worker_url",url);
+ closeSettings();
+ checkConnection();
+ alert("URL berhasil disimpan!");
+}
+
+async function checkConnection(){
+ try{
+  const r=await fetch(endpoint(),{method:"GET"});
+  const d=await r.json();
+  $("status").textContent=d.status==="online"?"Worker Online":"Worker merespons";
+ }catch(e){
+  $("status").textContent="Worker belum terhubung";
+ }
+}
+
+function addMessage(role,text,image){
+ $("welcome").style.display="none";
+ const row=document.createElement("div");
+ row.className="message "+role;
+ const avatar=document.createElement("div");
+ avatar.className="avatar";
+ avatar.textContent=role==="user"?"K":"AI";
+ const bubble=document.createElement("div");
+ bubble.className="bubble";
+ bubble.textContent=text;
+ if(image){
+  const img=document.createElement("img");
+  img.src=image;
+  img.alt="Gambar pesan";
+  bubble.appendChild(document.createElement("br"));
+  bubble.appendChild(img);
+ }
+ row.append(avatar,bubble);
+ $("messages").appendChild(row);
+ $("chat").scrollTop=$("chat").scrollHeight;
+ return bubble;
+}
+
+function fileToBase64(file){
+ return new Promise((resolve,reject)=>{
+  const reader=new FileReader();
+  reader.onload=()=>resolve(reader.result);
+  reader.onerror=()=>reject(new Error("Gagal membaca gambar"));
+  reader.readAsDataURL(file);
+ });
+}
+
+async function sendMessage(){
+ if(busy)return;
+ const message=$("prompt").value.trim();
+ if(!message&&!selectedImage)return;
+
+ busy=true;
+ $("send").disabled=true;
+
+ const image=selectedImage;
+ let imageUrl=null;
+ if(image)imageUrl=URL.createObjectURL(image);
+
+ addMessage("user",message||"Tolong analisis gambar ini.",imageUrl);
+ $("prompt").value="";
+ const reply=addMessage("assistant","Kayy AI sedang berpikir...");
+
+ try{
+  const body={message:message||"Tolong analisis gambar ini."};
+  if(image){
+   body.imageBase64=await fileToBase64(image);
+   body.mimeType=image.type;
+  }
+
+  const response=await fetch(endpoint(),{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify(body)
+  });
+
+  let data;
+  try{data=await response.json()}
+  catch(e){throw new Error("Respons Worker bukan JSON")}
+
+  if(!response.ok||!data.success){
+   throw new Error(data.error||"HTTP "+response.status);
+  }
+
+  reply.textContent=data.answer||"AI tidak memberikan jawaban.";
+  removeImage();
+
+ }catch(error){
+  reply.textContent="Terjadi kesalahan: "+error.message+
+   "\n\nPeriksa URL Worker atau koneksi internet.";
+ }finally{
+  if(imageUrl)URL.revokeObjectURL(imageUrl);
+  busy=false;
+  $("send").disabled=false;
+  $("prompt").focus();
+ }
+}
+
+function ask(text){
+ $("prompt").value=text;
+ sendMessage();
+}
+
+function newChat(){
+ $("messages").innerHTML="";
+ $("welcome").style.display="block";
+ $("prompt").value="";
+ removeImage();
+}
+
+function removeImage(){
+ selectedImage=null;
+ $("file").value="";
+ $("preview").style.display="none";
+ $("previewImg").src="";
+}
+
+$("file").addEventListener("change",e=>{
+ const file=e.target.files[0];
+ if(!file)return;
+ if(!["image/jpeg","image/png","image/webp","image/gif"].includes(file.type)){
+  alert("Format gambar tidak didukung.");
+  return;
+ }
+ if(file.size>7*1024*1024){
+  alert("Ukuran gambar maksimal 7 MB.");
+  return;
+ }
+ selectedImage=file;
+ $("previewImg").src=URL.createObjectURL(file);
+ $("preview").style.display="block";
+});
+
+$("prompt").addEventListener("keydown",e=>{
+ if(e.key==="Enter"&&!e.shiftKey){
+  e.preventDefault();
+  sendMessage();
+ }
+});
+
+checkConnection();
+</script>
+</body>
+</html>
